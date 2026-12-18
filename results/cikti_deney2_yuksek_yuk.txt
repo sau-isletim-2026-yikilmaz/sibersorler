@@ -1,0 +1,50 @@
+
+============ YAPILANDIRMA ============
+Calisma suresi : 60 sn
+Kilit modu     : normal (kilitler ayri ayri alinir)
+Tamponlar      : A[20]
+
+ID    Rol       Girdi  Cikti  Aralik
+P1    uretici   -      A      10 ms
+P2    uretici   -      A      10 ms
+P3    uretici   -      A      10 ms
+P4    uretici   -      A      10 ms
+P5    uretici   -      A      10 ms
+P6    uretici   -      A      10 ms
+P7    uretici   -      A      10 ms
+P8    uretici   -      A      10 ms
+P9    uretici   -      A      10 ms
+P10   uretici   -      A      10 ms
+C1    tuketici  A      -      10 ms
+C2    tuketici  A      -      10 ms
+C3    tuketici  A      -      10 ms
+C4    tuketici  A      -      10 ms
+C5    tuketici  A      -      10 ms
+C6    tuketici  A      -      10 ms
+C7    tuketici  A      -      10 ms
+C8    tuketici  A      -      10 ms
+C9    tuketici  A      -      10 ms
+C10   tuketici  A      -      10 ms
+======================================
+
+[   0.000s] SISTEM     20 is parcacigi baslatildi
+[   0.000s] SISTEM     Kilitlenme dedektoru basladi (tarama araligi 200 ms)
+[  60.049s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
+[  60.181s] SISTEM     Tum is parcaciklari sonlandi
+
+==================== PERFORMANS OZETI ====================
+Olcum suresi                     : 60.05 sn
+Ureticilerin urettigi oge        : 56801
+Tuketicilerin tukettigi oge      : 56790 (aktaricilar dahil)
+Verim (throughput)               : 945.7 oge/sn
+Ortalama ogenin tamponda bekleme : 6.77 ms
+Is parcacigi basina bloke sure   : 15.3 ms (calisma suresinin %0.0'i)
+  - bunun kilit (mutex) beklemesi: 3.4 ms
+En cok bloke kalan               : C10 (34.9 ms)
+Kilitlenme sayisi / sikligi      : 0 (dakikada 0.00)
+CPU kullanimi                    : %1.2 (2 cekirdegin toplamina gore)
+
+Kilit istatistikleri (yalnizca tamamlanan kilit almalari):
+Tampon  Ekleme  Cikarma  Kilit alma  Cekismeli  Ort.kilit bekleme
+A        56801    56790      113591        749          0.001 ms
+==========================================================
