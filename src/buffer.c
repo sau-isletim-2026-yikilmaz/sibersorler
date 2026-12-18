@@ -33,6 +33,16 @@ void buffer_destroy(buffer_t *b)
     free(b->slots);
 }
 
+/* Süre dolduğu için yarıda kalan bir beklemenin süresi: ölçüm penceresinin
+ * kapandığı ana (end_ms) kadar sayılır. Böylece iş parçacığının durma sinyalini
+ * fark etmesi için geçen birkaç milisaniye bloke süresine eklenmez. */
+static double stopped_wait(const worker_t *w, double t0)
+{
+    double end = w->sys->end_ms;
+    double d = ((end > 0 && end < now_ms()) ? end : now_ms()) - t0;
+    return d > 0 ? d : 0;
+}
+
 op_result_t buffer_lock(buffer_t *b, worker_t *w)
 {
     double t0 = now_ms(), waited;
@@ -49,11 +59,20 @@ op_result_t buffer_lock(buffer_t *b, worker_t *w)
             int rc;
             if (!w->sys->running) { /* süre doldu: beklemeyi bırak */
                 dl_lock_cancel(w->idx);
-                w->st.lock_wait_ms += now_ms() - t0; /* yarım kalan bekleme de sayılsın */
+                w->st.lock_wait_ms += stopped_wait(w, t0); /* yarım kalan bekleme de sayılsın */
                 return OP_STOPPED;
             }
             abs_timeout(&ts, WAIT_SLICE_MS);
             rc = pthread_mutex_timedlock(&b->mtx, &ts);
+            if (rc == 0 && !w->sys->running) {
+                /* Kilit tam süre dolarken alındı (ör. kilitlenen iş parçacıkları
+                 * kapanırken bıraktı). Ölçüm penceresi kapandığı için bu alma
+                 * istatistiğe yazılmaz; kilit hemen bırakılır. */
+                dl_lock_cancel(w->idx);
+                pthread_mutex_unlock(&b->mtx);
+                w->st.lock_wait_ms += stopped_wait(w, t0);
+                return OP_STOPPED;
+            }
             if (rc == 0)
                 break;
             if (rc != ETIMEDOUT) {
@@ -113,9 +132,13 @@ static op_result_t wait_for(buffer_t *b, worker_t *w, int want_space)
         pthread_cond_timedwait(cv, &b->mtx, &ts);
     }
 #undef BLOCKED
+    /* Koşul tam süre dolarken sağlanmış olabilir (mutex kapanış sırasında geri
+     * alındı); ölçüm penceresi kapandığı için bu durumda da işlem yapılmaz. */
+    if (!w->sys->running)
+        r = OP_STOPPED;
 
     dl_cond_wait_end(w->idx, b->id); /* mutex yeniden bu iş parçacığında */
-    waited = now_ms() - t0;
+    waited = (r == OP_STOPPED) ? stopped_wait(w, t0) : now_ms() - t0;
     if (want_space)
         w->st.wait_full_ms += waited;
     else

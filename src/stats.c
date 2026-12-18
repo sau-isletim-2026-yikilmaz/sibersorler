@@ -72,7 +72,7 @@ void stats_report(const system_t *s)
     printf("Tuketicilerin tukettigi oge      : %ld (aktaricilar dahil)\n", tuketilen);
     printf("Verim (throughput)               : %.1f oge/sn\n", tuketilen / sure_s);
     printf("Ortalama ogenin tamponda bekleme : %.2f ms\n", oge_sayisi ? oge_bekleme / oge_sayisi : 0.0);
-    printf("Is parcacigi basina bloke sure   : %.1f ms (calisma suresinin %%%.1f'i)\n", bloke / s->nworkers,
+    printf("Is parcacigi basina bloke sure   : %.1f ms (calisma suresinin %%%.2f'i)\n", bloke / s->nworkers,
            100.0 * bloke / s->nworkers / (sure_s * 1000.0));
     printf("  - bunun kilit (mutex) beklemesi: %.1f ms\n", kilit_bekleme / s->nworkers);
     printf("En cok bloke kalan               : %s (%.1f ms)\n", s->workers[en_cok_idx].id, en_cok);
