@@ -20,7 +20,7 @@
 typedef struct buffer {
     int id;                    /* tampon indeksi = kaynak (kilit) numarası */
     char name[NAME_LEN];       /* "A"   */
-    char lock_name[NAME_LEN];  /* "R_A" */
+    char lock_name[NAME_LEN + 2]; /* "R_A" ("R_" öneki için +2) */
     int capacity;
 
     item_t *slots;             /* dairesel dizi                 */

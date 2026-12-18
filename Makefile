@@ -4,7 +4,7 @@
 #   make clean -> derleme ciktisini siler
 
 CC = gcc
-CFLAGS = -Wall -Wextra -g -pthread -Isrc
+CFLAGS = -Wall -Wextra -g -pthread -D_GNU_SOURCE -Isrc
 SRCS = $(wildcard src/*.c) $(wildcard src/common/*.c)
 TARGET = prodcons
 

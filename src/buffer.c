@@ -14,7 +14,7 @@ int buffer_init(buffer_t *b, int id, const char *name, int capacity)
 {
     b->id = id;
     snprintf(b->name, NAME_LEN, "%s", name);
-    snprintf(b->lock_name, NAME_LEN, "R_%s", name);
+    snprintf(b->lock_name, sizeof(b->lock_name), "R_%s", name);
     b->capacity = capacity;
     b->slots = calloc(capacity, sizeof(item_t));
     if (b->slots == NULL)

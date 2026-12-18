@@ -36,6 +36,7 @@ static double cpu_ms(void)
 void stats_report(const system_t *s)
 {
     double sure_s = (s->end_ms - s->start_ms) / 1000.0;
+    double wall_ms = wall1 - wall0;
     long uretilen = 0, tuketilen = 0, oge_sayisi = 0;
     double oge_bekleme = 0, bloke = 0, kilit_bekleme = 0, en_cok = -1;
     int en_cok_idx = 0;
@@ -57,13 +58,18 @@ void stats_report(const system_t *s)
             en_cok_idx = i;
         }
     }
+    /* Program başlar başlamaz Ctrl+C ile kesilirse sıfıra bölmeyi önle */
     if (ncpu < 1)
         ncpu = 1;
+    if (sure_s <= 0.0)
+        sure_s = 0.001;
+    if (wall_ms <= 0.0)
+        wall_ms = 1.0;
 
     printf("\n==================== PERFORMANS OZETI ====================\n");
     printf("Olcum suresi                     : %.2f sn\n", sure_s);
     printf("Ureticilerin urettigi oge        : %ld\n", uretilen);
-    printf("Tuketicilerin tukettigi oge      : %ld\n", tuketilen);
+    printf("Tuketicilerin tukettigi oge      : %ld (aktaricilar dahil)\n", tuketilen);
     printf("Verim (throughput)               : %.1f oge/sn\n", tuketilen / sure_s);
     printf("Ortalama ogenin tamponda bekleme : %.2f ms\n", oge_sayisi ? oge_bekleme / oge_sayisi : 0.0);
     printf("Is parcacigi basina bloke sure   : %.1f ms (calisma suresinin %%%.1f'i)\n", bloke / s->nworkers,
@@ -74,8 +80,11 @@ void stats_report(const system_t *s)
     if (s->deadlocks > 0)
         printf("Ilk kilitlenme tespiti           : %.2f. saniye\n", s->first_deadlock_ms / 1000.0);
     printf("CPU kullanimi                    : %%%.1f (%ld cekirdegin toplamina gore)\n",
-           100.0 * cpu_ms() / (wall1 - wall0) / ncpu, ncpu);
+           100.0 * cpu_ms() / wall_ms / ncpu, ncpu);
 
+    /* Not: süre dolduğunda yarım kalan kilit beklemeleri yukarıdaki bloke süresine
+     * dahildir; aşağıdaki tablo yalnızca alınabilmiş (tamamlanan) kilitleri gösterir. */
+    printf("\nKilit istatistikleri (yalnizca tamamlanan kilit almalari):");
     printf("\nTampon  Ekleme  Cikarma  Kilit alma  Cekismeli  Ort.kilit bekleme\n");
     for (int b = 0; b < s->nbufs; b++) {
         const buffer_t *bf = &s->bufs[b];

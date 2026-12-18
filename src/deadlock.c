@@ -98,6 +98,18 @@ static int next_in_chain(const int *own, const int *kind, const int *res, int t)
     return own[res[t]];
 }
 
+/* line dizisinin sonuna güvenli ekleme. snprintf, yer yetmezse yazdığını değil
+ * yazmak istediğini döndürür; bu durumda len sınırı aşmasın diye ekleme yapılmaz.
+ * Dönüş: 1 eklendi, 0 yer kalmadı. */
+static int append(char *line, size_t size, int *len, const char *a, const char *b)
+{
+    int n = snprintf(line + *len, size - *len, a, b);
+    if (n < 0 || n >= (int)size - *len)
+        return 0;
+    *len += n;
+    return 1;
+}
+
 /* Döngüyü ve kaynak durumunu kullanıcıya raporlar */
 static void report(system_t *s, const int *own, const int *kind, const int *res, const double *since,
                    int start, double now)
@@ -107,11 +119,12 @@ static void report(system_t *s, const int *own, const int *kind, const int *res,
 
     /* 1) Döngüsel bekleme zinciri: C3 --[R_B]--> C4 --[R_A]--> C3 */
     do {
-        len += snprintf(line + len, sizeof(line) - len, "%s --[%s]--> ", s->workers[cur].id,
-                        s->bufs[res[cur]].lock_name);
+        if (!append(line, sizeof(line), &len, "%s", s->workers[cur].id) ||
+            !append(line, sizeof(line), &len, " --[%s]--> ", s->bufs[res[cur]].lock_name))
+            break;
         cur = own[res[cur]];
-    } while (cur != start && len < (int)sizeof(line) - 40);
-    snprintf(line + len, sizeof(line) - len, "%s", s->workers[start].id);
+    } while (cur != start);
+    append(line, sizeof(line), &len, "%s", s->workers[start].id);
 
     log_yaz(1, "KILITLENME", "!!! KILITLENME TESPIT EDILDI (#%d)", s->deadlocks);
     log_yaz(1, "KILITLENME", "  Dongusel bekleme: %s", line);
@@ -121,8 +134,8 @@ static void report(system_t *s, const int *own, const int *kind, const int *res,
         len = 0;
         line[0] = '\0';
         for (int t = 0; t < s->nworkers; t++)
-            if (kind[t] == WK_KILIT && res[t] == b)
-                len += snprintf(line + len, sizeof(line) - len, " %s", s->workers[t].id);
+            if (kind[t] == WK_KILIT && res[t] == b && !append(line, sizeof(line), &len, " %s", s->workers[t].id))
+                break;
         log_yaz(1, "KILITLENME", "  %s: sahibi=%s, bekleyenler:%s", s->bufs[b].lock_name,
                 own[b] >= 0 ? s->workers[own[b]].id : "-", len ? line : " -");
     }

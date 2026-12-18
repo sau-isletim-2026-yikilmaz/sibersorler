@@ -53,6 +53,7 @@ int main(int argc, char **argv)
     stats_cpu_begin();
     if (system_start(&g_system) != 0) {
         system_stop(&g_system);
+        system_destroy(&g_system);
         return EXIT_FAILURE;
     }
 

@@ -118,7 +118,10 @@ int config_load(const char *path, config_t *cfg, char *err, size_t errlen)
             /* Tampon tanımı: A[22] */
             char name[NAME_LEN];
             int cap;
-            ok = sscanf(s, "%15[^[][%d]", name, &cap) == 2 && cap > 0 && cfg->nbufs < MAX_BUFFERS;
+            char *rb = strchr(s, ']');
+            /* ']' olmalı ve ondan sonra bir şey gelmemeli: "A[10" ve "A[10]abc" reddedilir */
+            ok = rb != NULL && *str_trim(rb + 1) == '\0' && sscanf(s, "%15[^[][%d]", name, &cap) == 2 &&
+                 cap > 0 && cfg->nbufs < MAX_BUFFERS;
             if (ok) {
                 snprintf(cfg->bufs[cfg->nbufs].name, NAME_LEN, "%s", str_trim(name));
                 ok = find_buffer(cfg, cfg->bufs[cfg->nbufs].name) < 0; /* tekrar tanım yok */
