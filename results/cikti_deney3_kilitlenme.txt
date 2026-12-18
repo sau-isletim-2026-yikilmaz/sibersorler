@@ -19,69 +19,69 @@ C5    aktarici  A      B      10 ms
 [   0.000s] SISTEM     9 is parcacigi baslatildi
 [   0.000s] SISTEM     Kilitlenme dedektoru basladi (tarama araligi 200 ms)
 [   0.200s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[   0.200s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
+[   0.200s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
 [   0.200s] KILITLENME !!! KILITLENME TESPIT EDILDI (#1)
 [   0.200s] KILITLENME   Dongusel bekleme: C3 --[R_B]--> C4 --[R_A]--> C3
 [   0.200s] KILITLENME   R_A: sahibi=C3, bekleyenler: P1 P2 C1 C4
-[   0.200s] KILITLENME   R_B: sahibi=C4, bekleyenler: P3 P4 C3
+[   0.200s] KILITLENME   R_B: sahibi=C4, bekleyenler: P3 P4 C2 C3
 [   0.200s] KILITLENME   P1 bloke: R_A kilidini bekliyor (179 ms)
-[   0.200s] KILITLENME   P2 bloke: R_A kilidini bekliyor (179 ms)
-[   0.200s] KILITLENME   P3 bloke: R_B kilidini bekliyor (179 ms)
-[   0.200s] KILITLENME   P4 bloke: R_B kilidini bekliyor (179 ms)
+[   0.200s] KILITLENME   P2 bloke: R_A kilidini bekliyor (178 ms)
+[   0.200s] KILITLENME   P3 bloke: R_B kilidini bekliyor (178 ms)
+[   0.200s] KILITLENME   P4 bloke: R_B kilidini bekliyor (178 ms)
 [   0.200s] KILITLENME   C1 bloke: R_A kilidini bekliyor (179 ms)
-[   0.200s] KILITLENME   C2 bloke: B bos, oge bekliyor (200 ms)
-[   0.200s] KILITLENME   C3 bloke: R_B kilidini bekliyor (187 ms)
-[   0.200s] KILITLENME   C4 bloke: R_A kilidini bekliyor (187 ms)
+[   0.200s] KILITLENME   C2 bloke: R_B kilidini bekliyor (178 ms)
+[   0.200s] KILITLENME   C3 bloke: R_B kilidini bekliyor (184 ms)
+[   0.200s] KILITLENME   C4 bloke: R_A kilidini bekliyor (185 ms)
 [   0.200s] KILITLENME   C5 bloke: A bos, oge bekliyor (200 ms)
-[   1.014s] UYARI      Bloke is parcacigi: C2 1014 ms'dir B bos, oge bekliyor
-[   1.014s] UYARI      Bloke is parcacigi: C3 1000 ms'dir R_B kilidini bekliyor
-[   1.014s] UYARI      Bloke is parcacigi: C4 1000 ms'dir R_A kilidini bekliyor
-[   1.014s] UYARI      Bloke is parcacigi: C5 1014 ms'dir A bos, oge bekliyor
-[   1.216s] UYARI      Bloke is parcacigi: P1 1195 ms'dir R_A kilidini bekliyor
-[   1.216s] UYARI      Bloke is parcacigi: P2 1195 ms'dir R_A kilidini bekliyor
-[   1.216s] UYARI      Bloke is parcacigi: P3 1195 ms'dir R_B kilidini bekliyor
-[   1.216s] UYARI      Bloke is parcacigi: P4 1195 ms'dir R_B kilidini bekliyor
-[   1.216s] UYARI      Bloke is parcacigi: C1 1195 ms'dir R_A kilidini bekliyor
-[   5.241s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[   5.241s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  10.288s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  10.288s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  15.419s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  15.419s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  20.452s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  20.452s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  25.487s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  25.487s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  30.560s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  30.560s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  35.743s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  35.743s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  40.777s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  40.777s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  45.812s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  45.812s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  50.832s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  50.832s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  55.862s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
-[  55.862s] UYARI      Kaynak cekismesi: R_B kilidini 3 is parcacigi bekliyor (sahibi C4)
-[  60.032s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
-[  60.209s] SISTEM     Tum is parcaciklari sonlandi
+[   1.005s] UYARI      Bloke is parcacigi: C5 1005 ms'dir A bos, oge bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: P1 1185 ms'dir R_A kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: P2 1185 ms'dir R_A kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: P3 1185 ms'dir R_B kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: P4 1185 ms'dir R_B kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: C1 1185 ms'dir R_A kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: C2 1185 ms'dir R_B kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: C3 1191 ms'dir R_B kilidini bekliyor
+[   1.207s] UYARI      Bloke is parcacigi: C4 1191 ms'dir R_A kilidini bekliyor
+[   5.214s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[   5.215s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  10.227s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  10.227s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  15.246s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  15.247s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  20.263s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  20.263s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  25.290s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  25.290s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  30.325s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  30.326s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  35.363s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  35.363s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  40.376s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  40.376s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  45.392s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  45.392s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  50.416s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  50.416s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  55.436s] UYARI      Kaynak cekismesi: R_A kilidini 4 is parcacigi bekliyor (sahibi C3)
+[  55.436s] UYARI      Kaynak cekismesi: R_B kilidini 4 is parcacigi bekliyor (sahibi C4)
+[  60.035s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
+[  60.053s] SISTEM     Tum is parcaciklari sonlandi
 
 ==================== PERFORMANS OZETI ====================
-Olcum suresi                     : 60.03 sn
-Ureticilerin urettigi oge        : 6
+Olcum suresi                     : 60.04 sn
+Ureticilerin urettigi oge        : 4
 Tuketicilerin tukettigi oge      : 4 (aktaricilar dahil)
 Verim (throughput)               : 0.1 oge/sn
-Ortalama ogenin tamponda bekleme : 15008.03 ms
-Is parcacigi basina bloke sure   : 60031.1 ms (calisma suresinin %100.0'i)
-  - bunun kilit (mutex) beklemesi: 46684.8 ms
-En cok bloke kalan               : C2 (60042.6 ms)
+Ortalama ogenin tamponda bekleme : 0.04 ms
+Is parcacigi basina bloke sure   : 60022.2 ms (calisma suresinin %99.98'i)
+  - bunun kilit (mutex) beklemesi: 53346.6 ms
+En cok bloke kalan               : C5 (60035.0 ms)
 Kilitlenme sayisi / sikligi      : 1 (dakikada 1.00)
 Ilk kilitlenme tespiti           : 0.20. saniye
-CPU kullanimi                    : %0.3 (2 cekirdegin toplamina gore)
+CPU kullanimi                    : %0.4 (2 cekirdegin toplamina gore)
 
 Kilit istatistikleri (yalnizca tamamlanan kilit almalari):
 Tampon  Ekleme  Cikarma  Kilit alma  Cekismeli  Ort.kilit bekleme
-A            3        2           6          1      10003.621 ms
-B            3        2           5          1      12004.346 ms
+A            2        2           5          0          0.000 ms
+B            2        2           4          0          0.000 ms
 ==========================================================

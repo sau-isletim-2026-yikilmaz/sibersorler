@@ -23,47 +23,63 @@ C10   tuketici  A      -      10 ms
 
 [   0.000s] SISTEM     14 is parcacigi baslatildi
 [   0.000s] SISTEM     Kilitlenme dedektoru basladi (tarama araligi 200 ms)
-[   1.628s] UYARI      Bloke is parcacigi: C5 1090 ms'dir A bos, oge bekliyor
-[   1.628s] UYARI      Bloke is parcacigi: C8 1048 ms'dir A bos, oge bekliyor
-[   1.828s] UYARI      Bloke is parcacigi: C4 1093 ms'dir A bos, oge bekliyor
-[   2.233s] UYARI      Bloke is parcacigi: C9 1087 ms'dir A bos, oge bekliyor
-[   4.237s] UYARI      Bloke is parcacigi: C10 1007 ms'dir A bos, oge bekliyor
-[   4.638s] UYARI      Bloke is parcacigi: C8 1156 ms'dir A bos, oge bekliyor
-[   6.848s] UYARI      Bloke is parcacigi: C10 1041 ms'dir A bos, oge bekliyor
-[  10.064s] UYARI      Bloke is parcacigi: C2 1056 ms'dir A bos, oge bekliyor
-[  15.347s] UYARI      Bloke is parcacigi: C10 1071 ms'dir A bos, oge bekliyor
-[  16.759s] UYARI      Bloke is parcacigi: C2 1200 ms'dir A bos, oge bekliyor
-[  19.974s] UYARI      Bloke is parcacigi: C4 1168 ms'dir A bos, oge bekliyor
-[  19.974s] UYARI      Bloke is parcacigi: C8 1126 ms'dir A bos, oge bekliyor
-[  34.627s] UYARI      Bloke is parcacigi: C8 1067 ms'dir A bos, oge bekliyor
-[  40.653s] UYARI      Bloke is parcacigi: C6 1141 ms'dir A bos, oge bekliyor
-[  43.062s] UYARI      Bloke is parcacigi: C10 1050 ms'dir A bos, oge bekliyor
-[  43.262s] UYARI      Bloke is parcacigi: C4 1046 ms'dir A bos, oge bekliyor
-[  45.469s] UYARI      Bloke is parcacigi: C7 1132 ms'dir A bos, oge bekliyor
-[  51.890s] UYARI      Bloke is parcacigi: C6 1078 ms'dir A bos, oge bekliyor
-[  53.497s] UYARI      Bloke is parcacigi: C5 1045 ms'dir A bos, oge bekliyor
-[  54.099s] UYARI      Bloke is parcacigi: C2 1031 ms'dir A bos, oge bekliyor
-[  54.301s] UYARI      Bloke is parcacigi: C6 1137 ms'dir A bos, oge bekliyor
-[  55.707s] UYARI      Bloke is parcacigi: C1 1071 ms'dir A bos, oge bekliyor
-[  55.707s] UYARI      Bloke is parcacigi: C3 1009 ms'dir A bos, oge bekliyor
-[  56.111s] UYARI      Bloke is parcacigi: C4 1025 ms'dir A bos, oge bekliyor
-[  58.121s] UYARI      Bloke is parcacigi: C9 1082 ms'dir A bos, oge bekliyor
-[  60.023s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
-[  60.132s] SISTEM     Tum is parcaciklari sonlandi
+[   1.005s] UYARI      Bloke is parcacigi: C8 1004 ms'dir A bos, oge bekliyor
+[   2.009s] UYARI      Bloke is parcacigi: C2 1089 ms'dir A bos, oge bekliyor
+[   3.212s] UYARI      Bloke is parcacigi: C2 1028 ms'dir A bos, oge bekliyor
+[   3.212s] UYARI      Bloke is parcacigi: C4 1029 ms'dir A bos, oge bekliyor
+[   3.212s] UYARI      Bloke is parcacigi: C7 1029 ms'dir A bos, oge bekliyor
+[   3.413s] UYARI      Bloke is parcacigi: C9 1026 ms'dir A bos, oge bekliyor
+[   4.817s] UYARI      Bloke is parcacigi: C9 1118 ms'dir A bos, oge bekliyor
+[   5.619s] UYARI      Bloke is parcacigi: C4 1163 ms'dir A bos, oge bekliyor
+[   6.020s] UYARI      Bloke is parcacigi: C10 1107 ms'dir A bos, oge bekliyor
+[  10.840s] UYARI      Bloke is parcacigi: C6 1019 ms'dir A bos, oge bekliyor
+[  11.444s] UYARI      Bloke is parcacigi: C8 1066 ms'dir A bos, oge bekliyor
+[  11.845s] UYARI      Bloke is parcacigi: C5 1011 ms'dir A bos, oge bekliyor
+[  13.248s] UYARI      Bloke is parcacigi: C7 1100 ms'dir A bos, oge bekliyor
+[  15.856s] UYARI      Bloke is parcacigi: C4 1033 ms'dir A bos, oge bekliyor
+[  16.057s] UYARI      Bloke is parcacigi: C3 1031 ms'dir A bos, oge bekliyor
+[  16.057s] UYARI      Bloke is parcacigi: C9 1031 ms'dir A bos, oge bekliyor
+[  16.258s] UYARI      Bloke is parcacigi: C5 1181 ms'dir A bos, oge bekliyor
+[  16.659s] UYARI      Bloke is parcacigi: C10 1131 ms'dir A bos, oge bekliyor
+[  19.267s] UYARI      Bloke is parcacigi: C8 1113 ms'dir A bos, oge bekliyor
+[  22.881s] UYARI      Bloke is parcacigi: C6 1080 ms'dir A bos, oge bekliyor
+[  28.704s] UYARI      Bloke is parcacigi: C1 1149 ms'dir A bos, oge bekliyor
+[  32.315s] UYARI      Bloke is parcacigi: C5 1004 ms'dir A bos, oge bekliyor
+[  33.318s] UYARI      Bloke is parcacigi: C6 1013 ms'dir A bos, oge bekliyor
+[  36.328s] UYARI      Bloke is parcacigi: C5 1085 ms'dir A bos, oge bekliyor
+[  42.550s] UYARI      Bloke is parcacigi: C3 1152 ms'dir A bos, oge bekliyor
+[  47.569s] UYARI      Bloke is parcacigi: C4 1057 ms'dir A bos, oge bekliyor
+[  48.172s] UYARI      Bloke is parcacigi: C3 1144 ms'dir A bos, oge bekliyor
+[  49.175s] UYARI      Bloke is parcacigi: C4 1183 ms'dir A bos, oge bekliyor
+[  50.178s] UYARI      Bloke is parcacigi: C5 1024 ms'dir A bos, oge bekliyor
+[  50.379s] UYARI      Bloke is parcacigi: C3 1082 ms'dir A bos, oge bekliyor
+[  50.579s] UYARI      Bloke is parcacigi: C1 1178 ms'dir A bos, oge bekliyor
+[  50.780s] UYARI      Bloke is parcacigi: C2 1069 ms'dir A bos, oge bekliyor
+[  52.185s] UYARI      Bloke is parcacigi: C4 1069 ms'dir A bos, oge bekliyor
+[  52.385s] UYARI      Bloke is parcacigi: C3 1107 ms'dir A bos, oge bekliyor
+[  53.187s] UYARI      Bloke is parcacigi: C6 1056 ms'dir A bos, oge bekliyor
+[  53.788s] UYARI      Bloke is parcacigi: C10 1191 ms'dir A bos, oge bekliyor
+[  54.389s] UYARI      Bloke is parcacigi: C6 1080 ms'dir A bos, oge bekliyor
+[  54.590s] UYARI      Bloke is parcacigi: C8 1024 ms'dir A bos, oge bekliyor
+[  54.790s] UYARI      Bloke is parcacigi: C4 1019 ms'dir A bos, oge bekliyor
+[  55.391s] UYARI      Bloke is parcacigi: C1 1016 ms'dir A bos, oge bekliyor
+[  56.596s] UYARI      Bloke is parcacigi: C2 1004 ms'dir A bos, oge bekliyor
+[  60.000s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
+[  60.035s] SISTEM     Tum is parcaciklari sonlandi
 
 ==================== PERFORMANS OZETI ====================
-Olcum suresi                     : 60.02 sn
-Ureticilerin urettigi oge        : 4697
-Tuketicilerin tukettigi oge      : 4697 (aktaricilar dahil)
-Verim (throughput)               : 78.3 oge/sn
-Ortalama ogenin tamponda bekleme : 0.06 ms
-Is parcacigi basina bloke sure   : 39246.9 ms (calisma suresinin %65.4'i)
-  - bunun kilit (mutex) beklemesi: 0.5 ms
-En cok bloke kalan               : C4 (55502.7 ms)
+Olcum suresi                     : 60.00 sn
+Ureticilerin urettigi oge        : 4731
+Tuketicilerin tukettigi oge      : 4731 (aktaricilar dahil)
+Verim (throughput)               : 78.8 oge/sn
+Ortalama ogenin tamponda bekleme : 0.10 ms
+Is parcacigi basina bloke sure   : 39281.8 ms (calisma suresinin %65.47'i)
+  - bunun kilit (mutex) beklemesi: 0.9 ms
+En cok bloke kalan               : C4 (55976.0 ms)
 Kilitlenme sayisi / sikligi      : 0 (dakikada 0.00)
-CPU kullanimi                    : %0.7 (2 cekirdegin toplamina gore)
+CPU kullanimi                    : %1.0 (2 cekirdegin toplamina gore)
 
 Kilit istatistikleri (yalnizca tamamlanan kilit almalari):
 Tampon  Ekleme  Cikarma  Kilit alma  Cekismeli  Ort.kilit bekleme
-A         4697     4697        9404         73          0.001 ms
+A         4731     4731        9472         74          0.001 ms
 ==========================================================

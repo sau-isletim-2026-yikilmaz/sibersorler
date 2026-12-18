@@ -12,23 +12,23 @@ C2    tuketici  A      -      10 ms
 ======================================
 
 [   0.000s] SISTEM     4 is parcacigi baslatildi
-[   0.000s] SISTEM     Kilitlenme dedektoru basladi (tarama araligi 200 ms)
-[  60.036s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
-[  60.202s] SISTEM     Tum is parcaciklari sonlandi
+[   0.001s] SISTEM     Kilitlenme dedektoru basladi (tarama araligi 200 ms)
+[  60.038s] SISTEM     Calisma suresi doldu; is parcaciklari durduruluyor
+[  60.192s] SISTEM     Tum is parcaciklari sonlandi
 
 ==================== PERFORMANS OZETI ====================
 Olcum suresi                     : 60.04 sn
-Ureticilerin urettigi oge        : 11311
-Tuketicilerin tukettigi oge      : 11307 (aktaricilar dahil)
-Verim (throughput)               : 188.3 oge/sn
-Ortalama ogenin tamponda bekleme : 12.51 ms
-Is parcacigi basina bloke sure   : 28.9 ms (calisma suresinin %0.0'i)
-  - bunun kilit (mutex) beklemesi: 2.3 ms
-En cok bloke kalan               : C2 (41.8 ms)
+Ureticilerin urettigi oge        : 11460
+Tuketicilerin tukettigi oge      : 11456 (aktaricilar dahil)
+Verim (throughput)               : 190.8 oge/sn
+Ortalama ogenin tamponda bekleme : 12.74 ms
+Is parcacigi basina bloke sure   : 34.9 ms (calisma suresinin %0.06'i)
+  - bunun kilit (mutex) beklemesi: 2.8 ms
+En cok bloke kalan               : C1 (62.4 ms)
 Kilitlenme sayisi / sikligi      : 0 (dakikada 0.00)
-CPU kullanimi                    : %0.9 (2 cekirdegin toplamina gore)
+CPU kullanimi                    : %0.8 (2 cekirdegin toplamina gore)
 
 Kilit istatistikleri (yalnizca tamamlanan kilit almalari):
 Tampon  Ekleme  Cikarma  Kilit alma  Cekismeli  Ort.kilit bekleme
-A        11311    11307       22618         51          0.000 ms
+A        11460    11456       22916         52          0.000 ms
 ==========================================================
