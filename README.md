@@ -77,3 +77,10 @@ src/
     utils.c/.h      zaman, uyuma, metin yardımcıları ve loglama
 docs/REPORT.pdf     teknik rapor
 ```
+## Grup Üyeleri
+
+| Ad Soyad | Öğrenci No |
+|---|---|
+| Halil İbrahim Yıkılmaz | B251208018 |
+| Ahmet Enes Emre | B251208016 |
+| Zeynep Atça | B251208020 |
