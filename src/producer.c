@@ -1,6 +1,4 @@
-/*
- * producer.c - Üretici iş parçacığının gerçekleştirimi
- */
+/* producer.c - üretici */
 #include "producer.h"
 #include "buffer.h"
 #include "common/utils.h"
@@ -18,13 +16,13 @@ void *producer_thread(void *arg)
         item_t it;
         int occ = 0;
 
-        sleep_ms(w->period_ms); /* üretim aralığı */
+        sleep_ms(w->period_ms); // üretim aralığı
         if (!s->running)
             break;
 
         it.value = rand_r(&w->rng) % 1000;
         if (buffer_put(out, it, w, &occ) != OP_OK)
-            break; /* süre doldu */
+            break; // süre doldu
 
         w->st.produced++;
         log_yaz(0, "URETIM", "%s uretti: %d -> %s [%d/%d]", w->id, it.value, out->name, occ, out->capacity);

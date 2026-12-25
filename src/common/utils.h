@@ -1,36 +1,18 @@
-/*
- * utils.h - Ortak yardımcı fonksiyonlar
- *
- * Zaman ölçümü, milisaniye hassasiyetinde uyuma, zaman aşımlı bekleme için
- * mutlak zaman hesabı, metin temizleme ve iş parçacığı güvenli loglama.
- */
+/* utils.h - zaman, uyku, trim, log */
+
 #ifndef UTILS_H
 #define UTILS_H
 
 #include <time.h>
 
-/* Monoton saatten milisaniye cinsinden zaman (süre ölçümleri için) */
-double now_ms(void);
+double now_ms(void);    // süre ölçmek için, ms
+void sleep_ms(long ms); // sleep() saniyelik olduğu için nanosleep kullanıyor
+void abs_timeout(struct timespec *ts, long ms); // timedlock/timedwait için şu an + ms
+char *str_trim(char *s); // baştaki ve sondaki boşlukları siler
 
-/* Çağıran iş parçacığını ms milisaniye uyutur. sleep() saniye hassasiyetinde
- * olduğu için milisaniyelik zamanlamada nanosleep() kullanılır. */
-void sleep_ms(long ms);
-
-/* pthread_mutex_timedlock / pthread_cond_timedwait için "şu andan ms sonra"
- * anlamına gelen mutlak zaman aşımını hesaplar */
-void abs_timeout(struct timespec *ts, long ms);
-
-/* Metnin başındaki ve sonundaki boşlukları yerinde siler */
-char *str_trim(char *s);
-
-/* Loglayıcıyı başlatır. sessiz=1 ise yalnızca "önemli" satırlar yazılır. */
-void log_baslat(int sessiz);
-
-/* Zaman damgalı log satırı yazar. Satırlar tek bir mutex ile korunduğu için
- * farklı iş parçacıklarının çıktıları birbirine karışmaz.
- *   onemli : 1 ise -q (sessiz) modda da yazılır
- *   tur    : olay türü etiketi (URETIM, TUKETIM, SENKRON, KILITLENME ...) */
+void log_baslat(int sessiz); // sessiz=1: sadece önemli satırlar
+// onemli=1 olanlar -q ile de yazılır, tur satır etiketi (URETIM, SENKRON...)
 void log_yaz(int onemli, const char *tur, const char *fmt, ...)
     __attribute__((format(printf, 3, 4)));
 
-#endif /* UTILS_H */
+#endif

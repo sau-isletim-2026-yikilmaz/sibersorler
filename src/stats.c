@@ -1,6 +1,4 @@
-/*
- * stats.c - Performans metriklerinin hesaplanması ve raporlanması
- */
+/* stats.c - performans özeti */
 #include "stats.h"
 #include "common/utils.h"
 
@@ -8,7 +6,7 @@
 #include <sys/resource.h>
 #include <unistd.h>
 
-static struct rusage ru0, ru1; /* CPU zamanı: başlangıç / bitiş */
+static struct rusage ru0, ru1; // başlangıç ve bitiş
 static double wall0, wall1;
 
 void stats_cpu_begin(void)
@@ -23,7 +21,7 @@ void stats_cpu_end(void)
     wall1 = now_ms();
 }
 
-/* İki ölçüm arasındaki kullanıcı + sistem CPU süresi (ms) */
+// kullanıcı + sistem CPU süresi, ms
 static double cpu_ms(void)
 {
     double u = (ru1.ru_utime.tv_sec - ru0.ru_utime.tv_sec) * 1000.0 +
@@ -44,7 +42,7 @@ void stats_report(const system_t *s)
 
     for (int i = 0; i < s->nworkers; i++) {
         const worker_stats_t *st = &s->workers[i].st;
-        double b = st->wait_full_ms + st->wait_empty_ms + st->lock_wait_ms; /* toplam bloke */
+        double b = st->wait_full_ms + st->wait_empty_ms + st->lock_wait_ms; // toplam bloke
         if (s->workers[i].role == ROLE_PRODUCER)
             uretilen += st->produced;
         else
@@ -58,7 +56,7 @@ void stats_report(const system_t *s)
             en_cok_idx = i;
         }
     }
-    /* Program başlar başlamaz Ctrl+C ile kesilirse sıfıra bölmeyi önle */
+    // hemen Ctrl+C yapılırsa sıfıra bölmeyelim
     if (ncpu < 1)
         ncpu = 1;
     if (sure_s <= 0.0)
@@ -82,8 +80,8 @@ void stats_report(const system_t *s)
     printf("CPU kullanimi                    : %%%.1f (%ld cekirdegin toplamina gore)\n",
            100.0 * cpu_ms() / wall_ms / ncpu, ncpu);
 
-    /* Not: süre dolduğunda yarım kalan kilit beklemeleri yukarıdaki bloke süresine
-     * dahildir; aşağıdaki tablo yalnızca alınabilmiş (tamamlanan) kilitleri gösterir. */
+    // yarım kalan kilit beklemeleri yukarıdaki bloke süresinde var, bu tabloda yok.
+    // Burada sadece alınabilen kilitler sayılıyor
     printf("\nKilit istatistikleri (yalnizca tamamlanan kilit almalari):");
     printf("\nTampon  Ekleme  Cikarma  Kilit alma  Cekismeli  Ort.kilit bekleme\n");
     for (int b = 0; b < s->nbufs; b++) {

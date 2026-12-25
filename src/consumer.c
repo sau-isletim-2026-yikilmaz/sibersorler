@@ -1,22 +1,18 @@
-/*
- * consumer.c - Tüketici ve aktarıcı tüketici iş parçacığının gerçekleştirimi
- */
+/* consumer.c - tüketici ve aktarıcı */
 #include "consumer.h"
 #include "buffer.h"
 #include "common/utils.h"
 #include "system.h"
 
-/* Tüketilen öğenin tamponda ne kadar beklediğini istatistiğe ekler */
+// öğe tamponda ne kadar beklemiş
 static void record_item_wait(worker_t *w, const item_t *it)
 {
     w->st.item_wait_ms += now_ms() - it->enq_ms;
     w->st.item_cnt++;
 }
 
-/*
- * Normal mod: aynı anda yalnızca tek kilit tutulur (kilitlenme oluşmaz).
- *   1) girdi tamponundan al  2) işlem süresi kadar uyu  3) aktarıcıysa çıktıya ekle
- */
+// normal mod: al, bekle, aktarıcıysa diğer tampona yaz.
+// aynı anda tek kilit tutulduğu için kilitlenme olmaz
 static op_result_t consume_safe(worker_t *w)
 {
     system_t *s = w->sys;
@@ -32,11 +28,11 @@ static op_result_t consume_safe(worker_t *w)
     record_item_wait(w, &it);
     log_yaz(0, "TUKETIM", "%s tuketti: %d <- %s [%d/%d]", w->id, it.value, in->name, occ, in->capacity);
 
-    sleep_ms(w->period_ms); /* hesaplama simülasyonu */
+    sleep_ms(w->period_ms); // işlem süresi
 
     if (w->out_buf >= 0) {
         buffer_t *out = &s->bufs[w->out_buf];
-        it.value = (it.value + 1) % 1000; /* "işlenmiş" veri */
+        it.value = (it.value + 1) % 1000; // işlenmiş veri
         r = buffer_put(out, it, w, &occ);
         if (r != OP_OK)
             return r;
@@ -47,11 +43,9 @@ static op_result_t consume_safe(worker_t *w)
     return OP_OK;
 }
 
-/*
- * deadlock:1 modu (yalnızca aktarıcılar): girdi kilidi tutulurken çıktı kilidi
- * istenir ("tut ve bekle"). Coffman'ın dört koşulu (karşılıklı dışlama, tut ve
- * bekle, geri alınamazlık, döngüsel bekleme) sağlanabildiği için kilitlenme olur.
- */
+// deadlock:1 modu: girdi kilidini bırakmadan çıktı kilidini de istiyor (tut ve bekle).
+// İki aktarıcı kilitleri zıt sırada isterse Coffman'ın dört koşulu tamamlanıyor
+// ve kilitlenme oluyor (Deney 3)
 static op_result_t consume_atomic(worker_t *w)
 {
     system_t *s = w->sys;
@@ -60,7 +54,7 @@ static op_result_t consume_atomic(worker_t *w)
     item_t it;
     op_result_t r;
 
-    /* 1) Girdi kilidini al, öğe gelene kadar bekle ve öğeyi çıkar */
+    // 1) girdi kilidini al, öğeyi çıkar
     if ((r = buffer_lock(in, w)) != OP_OK)
         return r;
     if ((r = buffer_wait_not_empty(in, w)) != OP_OK) {
@@ -73,11 +67,11 @@ static op_result_t consume_atomic(worker_t *w)
     log_yaz(0, "TUKETIM", "%s aldi: %d <- %s (%s tutuluyor, %s istenecek)", w->id, it.value, in->name,
             in->lock_name, out->lock_name);
 
-    /* 2) Kilit tutulurken kısa işlem: çakışma penceresini büyütür */
+    // 2) kilit elimizdeyken biraz bekle, kilitlenme ihtimali artsın
     sleep_ms(LOCKHOLD_MS);
     it.value = (it.value + 1) % 1000;
 
-    /* 3) Girdi kilidi hâlâ tutulurken çıktı kilidini iste */
+    // 3) girdi kilidini bırakmadan çıktı kilidini iste
     if ((r = buffer_lock(out, w)) != OP_OK) {
         buffer_unlock(in, w);
         return r;
@@ -92,11 +86,11 @@ static op_result_t consume_atomic(worker_t *w)
     log_yaz(0, "URETIM", "%s uretti (aktarim): %d -> %s [%d/%d]", w->id, it.value, out->name, out->count,
             out->capacity);
 
-    /* 4) Kilitleri alınış sırasının tersiyle bırak */
+    // 4) kilitleri ters sırayla bırak
     buffer_unlock(out, w);
     buffer_unlock(in, w);
 
-    sleep_ms(w->period_ms); /* hesaplama simülasyonu */
+    sleep_ms(w->period_ms); // işlem süresi
     return OP_OK;
 }
 
@@ -108,7 +102,7 @@ void *consumer_thread(void *arg)
     while (w->sys->running) {
         op_result_t r = atomic_mode ? consume_atomic(w) : consume_safe(w);
         if (r != OP_OK)
-            break; /* süre doldu veya hata */
+            break; // süre doldu veya hata
     }
     return NULL;
 }

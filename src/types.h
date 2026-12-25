@@ -1,6 +1,4 @@
-/*
- * types.h - Ortak veri tipleri
- */
+/* types.h - ortak tipler */
 #ifndef TYPES_H
 #define TYPES_H
 
@@ -8,46 +6,46 @@
 
 #include "config.h"
 
-/* Engelleyici işlemlerin sonucu */
+// bekleyebilen fonksiyonların sonucu
 typedef enum {
-    OP_OK = 0,   /* işlem tamamlandı                     */
-    OP_STOPPED,  /* çalışma süresi doldu, iş parçacığı çıkmalı */
-    OP_ERROR     /* beklenmeyen hata                     */
+    OP_OK = 0,
+    OP_STOPPED, // süre doldu, thread çıkmalı
+    OP_ERROR
 } op_result_t;
 
-/* Tamponlarda taşınan öğe */
+// tampondaki öğe
 typedef struct {
-    int value;      /* üretilen tamsayı                           */
-    double enq_ms;  /* tampona girdiği an (bekleme süresi ölçümü) */
+    int value;
+    double enq_ms; // tampona girdiği an, ne kadar beklediğini bulmak için
 } item_t;
 
-/* İş parçacığı istatistikleri. Yalnızca sahibi olan iş parçacığı yazar,
- * ana iş parçacığı pthread_join sonrasında okur; bu yüzden kilit gerekmez. */
+// her thread sadece kendininkini yazıyor, main de join'den sonra okuyor.
+// O yüzden kilit gerekmiyor
 typedef struct {
-    long produced;        /* tampona eklenen öğe                  */
-    long consumed;        /* tampondan alınan öğe                 */
-    double wait_full_ms;  /* "tampon dolu" diye beklenen süre     */
-    double wait_empty_ms; /* "tampon boş" diye beklenen süre      */
-    double lock_wait_ms;  /* mutex almak için beklenen süre       */
-    double item_wait_ms;  /* tüketilen öğelerin tamponda bekleme toplamı */
+    long produced;
+    long consumed;
+    double wait_full_ms;  // tampon doluyken beklenen
+    double wait_empty_ms; // tampon boşken beklenen
+    double lock_wait_ms;  // kilit için beklenen
+    double item_wait_ms;  // aldığı öğelerin tamponda beklediği toplam
     long item_cnt;
 } worker_stats_t;
 
 struct system;
 
-/* Üretici veya tüketici iş parçacığı */
+// üretici veya tüketici
 typedef struct worker {
-    int idx;             /* sistemdeki sırası                      */
-    char id[NAME_LEN];   /* P1, C3 ...                             */
+    int idx;
+    char id[NAME_LEN]; // P1, C3 ...
     role_t role;
-    int in_buf;          /* girdi tamponu (-1: yok)                */
-    int out_buf;         /* çıktı tamponu (-1: yok)                */
-    long period_ms;      /* üretim aralığı / işlem süresi          */
+    int in_buf;        // -1: yok
+    int out_buf;       // -1: yok
+    long period_ms;    // üretim aralığı ya da işlem süresi
     pthread_t tid;
     int started;
-    unsigned int rng;    /* rand_r için iş parçacığına özel tohum   */
+    unsigned int rng;  // rand_r tohumu
     worker_stats_t st;
     struct system *sys;
 } worker_t;
 
-#endif /* TYPES_H */
+#endif

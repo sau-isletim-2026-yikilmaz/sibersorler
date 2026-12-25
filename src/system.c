@@ -1,6 +1,4 @@
-/*
- * system.c - Sistemin kurulması, başlatılması ve durdurulması
- */
+/* system.c - sistemi kurar, başlatır, durdurur */
 #include "system.h"
 #include "common/utils.h"
 #include "consumer.h"
@@ -33,7 +31,7 @@ int system_init(system_t *s, const config_t *cfg)
         w->in_buf = c->in_buf;
         w->out_buf = c->out_buf;
         w->period_ms = c->period_ms;
-        w->rng = (unsigned int)(time(NULL) + i); /* her iş parçacığına farklı tohum */
+        w->rng = (unsigned int)(time(NULL) + i); // her thread'e farklı tohum
         w->sys = s;
     }
     dl_init(s);
@@ -63,11 +61,11 @@ int system_start(system_t *s)
 
 void system_stop(system_t *s)
 {
-    s->end_ms = now_ms(); /* ölçüm penceresi durma anında kapanır */
+    s->end_ms = now_ms(); // ölçüm burada bitiyor
     s->running = 0;
     log_yaz(1, "SISTEM", "Calisma suresi doldu; is parcaciklari durduruluyor");
 
-    /* Koşul değişkenlerinde bekleyenleri uyandır (zaten 20 ms'de bir kendileri de bakar) */
+    // bekleyenleri uyandır (zaten 20 ms'de bir kendileri de bakıyor)
     for (int i = 0; i < s->nbufs; i++) {
         pthread_cond_broadcast(&s->bufs[i].not_full);
         pthread_cond_broadcast(&s->bufs[i].not_empty);

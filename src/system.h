@@ -1,6 +1,4 @@
-/*
- * system.h - Simülasyon sisteminin bütününü temsil eden yapı
- */
+/* system.h - tamponlar, thread'ler ve ortak durum */
 #ifndef SYSTEM_H
 #define SYSTEM_H
 
@@ -17,19 +15,19 @@ typedef struct system {
     worker_t workers[MAX_WORKERS];
     int nworkers;
 
-    volatile int running;      /* 1: çalışıyor, 0: tüm iş parçacıkları dursun */
-    double start_ms, end_ms;   /* ölçüm penceresi                             */
+    volatile int running;     // 0 olunca herkes duruyor
+    double start_ms, end_ms;  // ölçüm bu ikisinin arasında
 
-    int deadlocks;             /* tespit edilen kilitlenme (yalnızca dedektör yazar) */
-    double first_deadlock_ms;  /* ilk kilitlenmenin tespit anı (0: yok)       */
+    int deadlocks;            // sadece izleme thread'i yazıyor
+    double first_deadlock_ms; // ilk kilitlenme ne zaman (0: yok)
 
-    pthread_t monitor_tid;     /* kilitlenme dedektörü iş parçacığı           */
+    pthread_t monitor_tid;    // izleme thread'i
     int monitor_started;
 } system_t;
 
-int system_init(system_t *s, const config_t *cfg);  /* tamponları ve iş parçacıklarını hazırla */
-int system_start(system_t *s);                      /* tüm iş parçacıklarını başlat */
-void system_stop(system_t *s);                      /* durdur ve hepsini bekle (join) */
-void system_destroy(system_t *s);                   /* kaynakları serbest bırak */
+int system_init(system_t *s, const config_t *cfg); // tamponları ve thread bilgilerini hazırla
+int system_start(system_t *s);                     // hepsini başlat
+void system_stop(system_t *s);                     // durdur ve bitmelerini bekle
+void system_destroy(system_t *s);                  // belleği ve kilitleri temizle
 
-#endif /* SYSTEM_H */
+#endif

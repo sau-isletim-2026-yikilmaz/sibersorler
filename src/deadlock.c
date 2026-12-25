@@ -1,10 +1,7 @@
-/*
- * deadlock.c - Kilitlenme tespit ve izleme modülünün gerçekleştirimi
+/* deadlock.c - kilitlenme tespiti
  *
- * Kilit sırası kuralı: graph_mtx, tampon kilidi tutulurken alınabilir; ancak
- * graph_mtx tutulurken hiçbir tampon kilidi istenmez. İzleme iş parçacığı tampon
- * kilitlerini hiç almaz; bu yüzden sistem kilitlense bile çalışmaya devam eder.
- */
+ * Kilit sırası: tampon kilidi tutarken graph_mtx alınabilir, tersi yasak.
+ * İzleme thread'i tampon kilitlerine hiç dokunmuyor, o yüzden sistem kilitlense de çalışıyor. */
 #include "deadlock.h"
 #include "common/utils.h"
 #include "system.h"
@@ -13,12 +10,12 @@
 #include <stdio.h>
 #include <string.h>
 
-/* ---------------- Kaynak Tahsis Grafiği (graph_mtx ile korunur) ---------------- */
+// kaynak tahsis grafiği, hepsi graph_mtx ile korunuyor
 static pthread_mutex_t graph_mtx = PTHREAD_MUTEX_INITIALIZER;
-static int owner[MAX_BUFFERS];          /* kaynağı tutan iş parçacığı (-1: boş) */
-static int wait_res[MAX_WORKERS];       /* beklenen tampon / kilit (-1: yok)    */
-static int wait_kind[MAX_WORKERS];      /* WK_YOK, WK_KILIT, WK_DOLU, WK_BOS     */
-static double wait_since[MAX_WORKERS];  /* beklemenin başladığı an (ms)          */
+static int owner[MAX_BUFFERS];         // kilit kimde (-1: boş)
+static int wait_res[MAX_WORKERS];      // neyi bekliyor (-1: yok)
+static int wait_kind[MAX_WORKERS];     // bekleme türü (WK_...)
+static double wait_since[MAX_WORKERS]; // ne zamandır bekliyor
 
 void dl_init(system_t *s)
 {
@@ -31,7 +28,6 @@ void dl_init(system_t *s)
     }
 }
 
-/* Bekleme kaydını günceller (tüm kayıt fonksiyonlarının ortak kısmı) */
 static void set_wait(int t, int res, int kind)
 {
     wait_res[t] = res;
@@ -72,7 +68,7 @@ void dl_lock_released(int t, int res)
 void dl_cond_wait_begin(int t, int res, int kind)
 {
     pthread_mutex_lock(&graph_mtx);
-    if (owner[res] == t) /* pthread_cond_wait mutex'i bırakır */
+    if (owner[res] == t) // cond_wait mutex'i bırakıyor
         owner[res] = -1;
     set_wait(t, res, kind);
     pthread_mutex_unlock(&graph_mtx);
@@ -82,15 +78,14 @@ void dl_cond_wait_end(int t, int res)
 {
     pthread_mutex_lock(&graph_mtx);
     set_wait(t, -1, WK_YOK);
-    owner[res] = t; /* pthread_cond_wait dönerken mutex'i yeniden almıştır */
+    owner[res] = t; // dönerken mutex geri alındı
     pthread_mutex_unlock(&graph_mtx);
 }
 
-/* ---------------- Analiz (yalnızca izleme iş parçacığı) ---------------- */
+// buradan sonrasını sadece izleme thread'i kullanıyor
 
-/* Bekleme grafiğinde t'nin beklediği iş parçacığı: beklediği kaynağın sahibi.
- * Koşul (dolu/boş) bekleyen biri de mutex başkasındaysa uyanamaz; pthread_cond_wait
- * mutex'i geri almadan dönemeyeceği için o da mutex'in sahibini bekler. */
+// t kimi bekliyor: beklediği kaynağın sahibini.
+// Dolu/boş bekleyen de mutex'i geri almadan uyanamadığı için o da sahibini bekliyor sayılır
 static int next_in_chain(const int *own, const int *kind, const int *res, int t)
 {
     if (kind[t] == WK_YOK)
@@ -98,9 +93,8 @@ static int next_in_chain(const int *own, const int *kind, const int *res, int t)
     return own[res[t]];
 }
 
-/* line dizisinin sonuna güvenli ekleme. snprintf, yer yetmezse yazdığını değil
- * yazmak istediğini döndürür; bu durumda len sınırı aşmasın diye ekleme yapılmaz.
- * Dönüş: 1 eklendi, 0 yer kalmadı. */
+// line sonuna ekler, yer kalmadıysa 0 döner. snprintf sığmayınca yazdığını değil
+// yazmak istediğini döndürüyor, kontrol etmezsek len diziyi aşar
 static int append(char *line, size_t size, int *len, const char *a, const char *b)
 {
     int n = snprintf(line + *len, size - *len, a, b);
@@ -110,14 +104,13 @@ static int append(char *line, size_t size, int *len, const char *a, const char *
     return 1;
 }
 
-/* Döngüyü ve kaynak durumunu kullanıcıya raporlar */
 static void report(system_t *s, const int *own, const int *kind, const int *res, const double *since,
                    int start, double now)
 {
     char line[512];
     int len = 0, cur = start;
 
-    /* 1) Döngüsel bekleme zinciri: C3 --[R_B]--> C4 --[R_A]--> C3 */
+    // döngü: C3 --[R_B]--> C4 --[R_A]--> C3
     do {
         if (!append(line, sizeof(line), &len, "%s", s->workers[cur].id) ||
             !append(line, sizeof(line), &len, " --[%s]--> ", s->bufs[res[cur]].lock_name))
@@ -129,7 +122,7 @@ static void report(system_t *s, const int *own, const int *kind, const int *res,
     log_yaz(1, "KILITLENME", "!!! KILITLENME TESPIT EDILDI (#%d)", s->deadlocks);
     log_yaz(1, "KILITLENME", "  Dongusel bekleme: %s", line);
 
-    /* 2) Kaynak tahsis grafiği: her kilidin sahibi ve bekleyenleri */
+    // her kilidin sahibi ve bekleyenleri
     for (int b = 0; b < s->nbufs; b++) {
         len = 0;
         line[0] = '\0';
@@ -140,7 +133,7 @@ static void report(system_t *s, const int *own, const int *kind, const int *res,
                 own[b] >= 0 ? s->workers[own[b]].id : "-", len ? line : " -");
     }
 
-    /* 3) Bloke olan tüm iş parçacıkları */
+    // bloke olan herkes
     for (int t = 0; t < s->nworkers; t++) {
         if (kind[t] == WK_YOK)
             continue;
@@ -168,7 +161,7 @@ void *dl_monitor_thread(void *arg)
         if (!s->running)
             break;
 
-        /* Grafiğin tutarlı bir kopyasını al; analiz kilit dışında yapılır */
+        // grafiği kopyala, gerisini kilidi tutmadan yap
         pthread_mutex_lock(&graph_mtx);
         memcpy(own, owner, sizeof(own));
         memcpy(kind, wait_kind, sizeof(kind));
@@ -177,7 +170,7 @@ void *dl_monitor_thread(void *arg)
         pthread_mutex_unlock(&graph_mtx);
         now = now_ms();
 
-        /* --- 1) Uzun süre bloke kalan iş parçacıkları (her bekleme için bir kez) --- */
+        // 1) uzun süredir bloke olanlar (her bekleme için bir kez uyar)
         for (int t = 0; t < s->nworkers; t++) {
             if (kind[t] != WK_YOK && now - since[t] >= WARN_MS && warned[t] != since[t]) {
                 warned[t] = since[t];
@@ -187,7 +180,7 @@ void *dl_monitor_thread(void *arg)
             }
         }
 
-        /* --- 2) Kaynak çekişmesi: aynı kilidi bekleyen 2+ iş parçacığı (5 sn'de bir) --- */
+        // 2) aynı kilidi bekleyen 2+ thread varsa çekişme uyarısı (5 sn'de bir)
         for (int b = 0; b < s->nbufs; b++) {
             int n = 0;
             for (int t = 0; t < s->nworkers; t++)
@@ -199,9 +192,8 @@ void *dl_monitor_thread(void *arg)
             }
         }
 
-        /* --- 3) Döngüsel bekleme: her iş parçacığı en fazla bir şey beklediği için
-         *        "bekledigi kaynagin sahibi" zincirini izlemek yeterli. Zincir başladığı
-         *        iş parçacığına geri dönerse döngü (kilitlenme) vardır. --- */
+        // 3) döngü ara: her thread en fazla bir şey beklediği için sahip zincirini
+        // takip etmek yetiyor. Başladığımız thread'e dönersek kilitlenme var
         for (int t = 0; t < s->nworkers && found < 0; t++) {
             int visited[MAX_WORKERS] = {0};
             int cur = t;
@@ -216,7 +208,7 @@ void *dl_monitor_thread(void *arg)
         }
 
         if (found >= 0 && !aktif_kilitlenme) {
-            /* Yeni kilitlenme: aynı kilitlenmeyi her taramada tekrar saymamak için bayrak */
+            // aynı kilitlenmeyi her taramada tekrar saymamak için
             aktif_kilitlenme = 1;
             s->deadlocks++;
             if (s->first_deadlock_ms == 0)

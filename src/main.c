@@ -1,14 +1,7 @@
-/*
- * main.c - Programın giriş noktası
+/* main.c
  *
- * Kullanım:  ./prodcons <yapilandirma_dosyasi> [-q]
- *   -q : sessiz mod; yalnızca sistem, kilitlenme, uyarı ve özet satırları yazılır
- *        (60 sn'lik deneylerde terminali boğmamak için)
- * Çıktıyı dosyaya kaydetmek için:  ./prodcons configs/ornek.txt > cikti.txt
- *
- * Akış: yapılandırmayı oku -> sistemi kur -> iş parçacıklarını başlat ->
- *       t saniye bekle -> durdur -> performans özetini yaz
- */
+ * Kullanım: ./prodcons <yapilandirma_dosyasi> [-q]
+ *   -q: sessiz mod, sadece önemli satırlar ve özet */
 #include "common/utils.h"
 #include "config.h"
 #include "stats.h"
@@ -19,8 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static volatile sig_atomic_t g_interrupted = 0; /* Ctrl+C ile erken durdurma */
-static system_t g_system;                       /* büyük yapı: statik bellekte */
+static volatile sig_atomic_t g_interrupted = 0; // Ctrl+C basıldı mı
+static system_t g_system; // büyük olduğu için stack'te değil
 
 static void on_sigint(int sig)
 {
@@ -45,7 +38,7 @@ int main(int argc, char **argv)
     }
     config_print(&cfg);
 
-    signal(SIGINT, on_sigint); /* Ctrl+C: program kesilmeden düzgün durup özet yazar */
+    signal(SIGINT, on_sigint); // Ctrl+C'de de düzgün kapanıp özeti yazsın
     log_baslat(sessiz);
 
     if (system_init(&g_system, &cfg) != 0)
@@ -57,7 +50,7 @@ int main(int argc, char **argv)
         return EXIT_FAILURE;
     }
 
-    /* Çalışma süresi (t) dolana veya Ctrl+C basılana kadar bekle */
+    // süre dolana ya da Ctrl+C'ye kadar bekle
     deadline = g_system.start_ms + cfg.duration_s * 1000.0;
     while (now_ms() < deadline && !g_interrupted)
         sleep_ms(50);

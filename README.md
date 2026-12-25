@@ -1,12 +1,10 @@
-# Üretici–Tüketici Sistemi ve Kilitlenme Tespiti
+# Üretici-Tüketici Sistemi ve Kilitlenme Tespiti
 
-Sakarya Üniversitesi, İşletim Sistemleri 2026–2027 Güz dönem projesi.
+Sakarya Üniversitesi İşletim Sistemleri 2026-2027 Güz dönem projesi.
 
-Paylaşılan sınırlı tamponlar (bounded buffer) üzerinde eşzamanlı çalışan üretici ve tüketici
-iş parçacıklarından oluşan, POSIX thread (pthread) tabanlı bir C uygulaması. Tamponlar mutex
-ve koşul değişkenleriyle korunur. Bir izleme iş parçacığı Kaynak Tahsis Grafiği üzerinden
-döngüsel beklemeyi (kilitlenme), uzun süre bloke kalan iş parçacıklarını ve kaynak
-çekişmesini tespit edip kullanıcıya bildirir.
+POSIX thread kullanarak sınırlı tamponlar üzerinde çalışan üretici/tüketici sistemi.
+Mutex + koşul değişkenleri ile senkronize ediliyor. Ayrı bir izleme thread'i kaynak
+tahsis grafiğine bakıp kilitlenme, uzun bloklanma ve kaynak çekişmesini yakalıyor.
 
 ## Derleme ve çalıştırma
 

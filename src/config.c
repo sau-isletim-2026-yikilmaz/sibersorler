@@ -1,10 +1,8 @@
-/*
- * config.c - Yapılandırma dosyası ayrıştırıcısının gerçekleştirimi
+/* config.c - yapılandırma dosyasını okur
  *
- * Dosya satır satır okunur. Her satırdaki ayırıcı karaktere göre türü belirlenir:
- *   '[' -> tampon tanımı, '>' -> bağlantı, ':' -> anahtar:değer
- * Tamponlar, bağlantılarda kullanılmadan önce (dosyanın başında) tanımlanmalıdır.
- */
+ * Satırın türü içindeki işarete göre belli oluyor:
+ *   '[' tampon, '>' bağlantı, ':' ayar
+ * Tamponlar bağlantılardan önce yazılmalı. */
 #include "config.h"
 #include "common/utils.h"
 
@@ -13,7 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* P<sayı> veya C<sayı> biçiminde mi? */
+// P1, C12 gibi mi?
 static int is_worker_id(const char *s)
 {
     if ((s[0] != 'P' && s[0] != 'C') || !isdigit((unsigned char)s[1]))
@@ -32,7 +30,7 @@ static int find_buffer(const config_t *cfg, const char *name)
     return -1;
 }
 
-/* İş parçacığını bulur, yoksa yeni kayıt açar (kapasite dolarsa -1) */
+// varsa bulur, yoksa ekler. Yer kalmadıysa -1
 static int get_worker(config_t *cfg, const char *id)
 {
     worker_cfg_t *w;
@@ -52,7 +50,7 @@ static int get_worker(config_t *cfg, const char *id)
     return cfg->nworkers++;
 }
 
-/* Bağlantı satırı: "P1>A", "A>C1" veya "B>C3>A" */
+// P1>A, A>C1 veya B>C3>A
 static int parse_link(config_t *cfg, char *s)
 {
     char *p1 = s, *p2, *p3 = NULL, *gt;
@@ -68,20 +66,20 @@ static int parse_link(config_t *cfg, char *s)
     p1 = str_trim(p1);
     p2 = str_trim(p2);
 
-    if (p3 != NULL) {                        /* B>C3>A : aktarıcı tüketici */
+    if (p3 != NULL) { // B>C3>A
         if (!is_worker_id(p2) || p2[0] != 'C' || (w = get_worker(cfg, p2)) < 0)
             return -1;
         cfg->workers[w].in_buf = find_buffer(cfg, p1);
         cfg->workers[w].out_buf = find_buffer(cfg, p3);
         return (cfg->workers[w].in_buf < 0 || cfg->workers[w].out_buf < 0) ? -1 : 0;
     }
-    if (is_worker_id(p1)) {                  /* P1>A : üretim */
+    if (is_worker_id(p1)) { // P1>A
         if ((w = get_worker(cfg, p1)) < 0)
             return -1;
         cfg->workers[w].out_buf = find_buffer(cfg, p2);
         return cfg->workers[w].out_buf < 0 ? -1 : 0;
     }
-    if (is_worker_id(p2) && p2[0] == 'C') {  /* A>C1 : tüketim */
+    if (is_worker_id(p2) && p2[0] == 'C') { // A>C1
         if ((w = get_worker(cfg, p2)) < 0)
             return -1;
         cfg->workers[w].in_buf = find_buffer(cfg, p1);
@@ -97,7 +95,7 @@ int config_load(const char *path, config_t *cfg, char *err, size_t errlen)
     FILE *fp = fopen(path, "r");
 
     memset(cfg, 0, sizeof(*cfg));
-    cfg->duration_s = 20; /* t verilmezse varsayılan */
+    cfg->duration_s = 20; // t yazılmamışsa
     if (fp == NULL) {
         snprintf(err, errlen, "Dosya acilamadi: %s", path);
         return -1;
@@ -105,26 +103,26 @@ int config_load(const char *path, config_t *cfg, char *err, size_t errlen)
 
     while (fgets(line, sizeof(line), fp) != NULL) {
         lineno++;
-        if ((c = strstr(line, "//")) != NULL) /* yorumları kes */
+        if ((c = strstr(line, "//")) != NULL) // yorumları at
             *c = '\0';
         if ((c = strchr(line, '#')) != NULL)
             *c = '\0';
         s = str_trim(line);
         if (*s == '\0')
             continue;
-        snprintf(orig, sizeof(orig), "%s", s); /* hata mesajı için ayrıştırılmamış hali */
+        snprintf(orig, sizeof(orig), "%s", s); // hata mesajında satırın tamamı görünsün
 
         if (strchr(s, '[')) {
-            /* Tampon tanımı: A[22] */
+            // A[22]
             char name[NAME_LEN];
             int cap;
             char *rb = strchr(s, ']');
-            /* ']' olmalı ve ondan sonra bir şey gelmemeli: "A[10" ve "A[10]abc" reddedilir */
+            // "A[10" ve "A[10]abc" kabul edilmesin
             ok = rb != NULL && *str_trim(rb + 1) == '\0' && sscanf(s, "%15[^[][%d]", name, &cap) == 2 &&
                  cap > 0 && cfg->nbufs < MAX_BUFFERS;
             if (ok) {
                 snprintf(cfg->bufs[cfg->nbufs].name, NAME_LEN, "%s", str_trim(name));
-                ok = find_buffer(cfg, cfg->bufs[cfg->nbufs].name) < 0; /* tekrar tanım yok */
+                ok = find_buffer(cfg, cfg->bufs[cfg->nbufs].name) < 0; // aynı isim iki kez olmasın
                 cfg->bufs[cfg->nbufs].capacity = cap;
                 if (ok)
                     cfg->nbufs++;
@@ -132,7 +130,7 @@ int config_load(const char *path, config_t *cfg, char *err, size_t errlen)
         } else if (strchr(s, '>')) {
             ok = parse_link(cfg, s) == 0;
         } else if ((c = strchr(s, ':')) != NULL) {
-            /* Anahtar:değer -> t:60, deadlock:1, P1:10 */
+            // t:60, deadlock:1, P1:10
             char *key, *val;
             int v;
             *c = '\0';
@@ -165,7 +163,7 @@ int config_load(const char *path, config_t *cfg, char *err, size_t errlen)
     }
     fclose(fp);
 
-    /* ---------------- Doğrulama ---------------- */
+    // dosya bitti, eksik veya mantıksız bir şey var mı
     if (cfg->nbufs == 0) {
         snprintf(err, errlen, "En az bir tampon tanimlanmali (ornek: A[10])");
         return -1;

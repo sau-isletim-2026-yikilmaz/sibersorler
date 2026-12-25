@@ -1,12 +1,6 @@
-/*
- * buffer.h - Paylaşılan sınırlı tampon (bounded buffer)
+/* buffer.h - sınırlı tampon (dairesel dizi, FIFO)
  *
- * Sabit kapasiteli dairesel dizi (FIFO). Eşzamanlı erişim şu araçlarla korunur:
- *   mtx       : karşılıklı dışlama (mutual exclusion) - kilidin adı R_<tampon>
- *   not_full  : "tamponda boş yer açıldı" koşul değişkeni (üreticiler bekler)
- *   not_empty : "tampona öğe eklendi" koşul değişkeni (tüketiciler bekler)
- * head, tail, count ve slots yalnızca mtx tutulurken değiştirilir (kritik bölge).
- */
+ * head, tail, count ve slots sadece mtx tutulurken değişir (kritik bölge). */
 #ifndef BUFFER_H
 #define BUFFER_H
 
@@ -15,50 +9,48 @@
 #include "config.h"
 #include "types.h"
 
-#define WAIT_SLICE_MS 20 /* zaman aşımlı beklemelerde durum kontrol aralığı */
+#define WAIT_SLICE_MS 20 // beklerken bu aralıkla süre doldu mu diye bakılıyor, ms
 
 typedef struct buffer {
-    int id;                    /* tampon indeksi = kaynak (kilit) numarası */
-    char name[NAME_LEN];       /* "A"   */
-    char lock_name[NAME_LEN + 2]; /* "R_A" ("R_" öneki için +2) */
+    int id;                       // kilit numarası da bu
+    char name[NAME_LEN];          // "A"
+    char lock_name[NAME_LEN + 2]; // "R_A", +2 baştaki R_ için
     int capacity;
 
-    item_t *slots;             /* dairesel dizi                 */
-    int head;                  /* sıradaki çıkarılacak konum    */
-    int tail;                  /* sıradaki eklenecek konum      */
-    int count;                 /* mevcut öğe sayısı             */
+    item_t *slots;
+    int head;  // buradan çıkarılır
+    int tail;  // buraya eklenir
+    int count; // içindeki öğe sayısı
 
     pthread_mutex_t mtx;
-    pthread_cond_t not_full;
-    pthread_cond_t not_empty;
+    pthread_cond_t not_full;  // üreticiler bunu bekler
+    pthread_cond_t not_empty; // tüketiciler bunu bekler
 
-    /* İstatistikler (mtx tutulurken güncellenir) */
+    // istatistikler, bunlar da mtx tutulurken güncelleniyor
     long total_put, total_get;
-    long lock_acq;             /* kilit alma sayısı                     */
-    long lock_contended;       /* kilit meşgul bulunup beklenen sayı     */
-    double lock_wait_ms;       /* kilit için beklenen toplam süre        */
+    long lock_acq;       // kaç kez alındı
+    long lock_contended; // kaçında beklemek gerekti
+    double lock_wait_ms; // toplam bekleme
 } buffer_t;
 
 int buffer_init(buffer_t *b, int id, const char *name, int capacity);
 void buffer_destroy(buffer_t *b);
 
-/* Kilit alma / bırakma: loglanır ve kilitlenme dedektörüne bildirilir.
- * Kilit meşgulse pthread_mutex_timedlock ile dilimler halinde beklenir; böylece
- * kilitlenme olsa bile süre dolunca OP_STOPPED ile çıkılabilir. */
+// kilidi alır/bırakır, loglar ve grafiğe işler. timedlock ile kısa kısa beklediği için
+// kilitlenme olsa bile süre dolunca OP_STOPPED ile çıkabiliyor
 op_result_t buffer_lock(buffer_t *b, worker_t *w);
 void buffer_unlock(buffer_t *b, worker_t *w);
 
-/* Kilit TUTULURKEN çağrılır: koşul sağlanana kadar koşul değişkeninde bekler */
+// kilit tutulurken çağrılır: yer açılana / öğe gelene kadar bekler
 op_result_t buffer_wait_not_full(buffer_t *b, worker_t *w);
 op_result_t buffer_wait_not_empty(buffer_t *b, worker_t *w);
 
-/* Kilit TUTULURKEN çağrılır: öğe ekler/çıkarır ve ilgili koşulu sinyaller */
+// kilit tutulurken çağrılır: ekler/çıkarır ve bekleyeni uyandırır
 void buffer_insert_locked(buffer_t *b, item_t it);
 item_t buffer_remove_locked(buffer_t *b);
 
-/* Tek çağrıda: kilitle -> bekle -> ekle/çıkar -> bırak.
- * occ: işlemden sonraki doluluk (log için) */
+// hepsi bir arada: kilitle, bekle, ekle/çıkar, bırak. occ log için doluluk
 op_result_t buffer_put(buffer_t *b, item_t it, worker_t *w, int *occ);
 op_result_t buffer_get(buffer_t *b, item_t *out, worker_t *w, int *occ);
 
-#endif /* BUFFER_H */
+#endif

@@ -1,6 +1,4 @@
-/*
- * buffer.c - Paylaşılan sınırlı tamponun gerçekleştirimi
- */
+/* buffer.c - sınırlı tampon */
 #include "buffer.h"
 #include "common/utils.h"
 #include "deadlock.h"
@@ -33,9 +31,8 @@ void buffer_destroy(buffer_t *b)
     free(b->slots);
 }
 
-/* Süre dolduğu için yarıda kalan bir beklemenin süresi: ölçüm penceresinin
- * kapandığı ana (end_ms) kadar sayılır. Böylece iş parçacığının durma sinyalini
- * fark etmesi için geçen birkaç milisaniye bloke süresine eklenmez. */
+// süre dolunca yarım kalan bekleme sadece end_ms'ye kadar sayılıyor,
+// thread'in durmayı fark etmesi için geçen birkaç ms eklenmesin diye
 static double stopped_wait(const worker_t *w, double t0)
 {
     double end = w->sys->end_ms;
@@ -48,26 +45,25 @@ op_result_t buffer_lock(buffer_t *b, worker_t *w)
     double t0 = now_ms(), waited;
     int contended = 0;
 
-    /* Önce beklemeden dene; kilit boşsa hemen alınır */
+    // önce beklemeden dene
     if (pthread_mutex_trylock(&b->mtx) != 0) {
-        /* Kilit meşgul: talebi kaynak tahsis grafiğine işle (T -> R) ve bekle */
+        // kilit başkasında, grafiğe istek kenarı ekle (T -> R)
         contended = 1;
         dl_lock_request(w->idx, b->id);
         log_yaz(0, "SENKRON", "%s, %s kilidini istedi -> mesgul, bekliyor", w->id, b->lock_name);
         for (;;) {
             struct timespec ts;
             int rc;
-            if (!w->sys->running) { /* süre doldu: beklemeyi bırak */
+            if (!w->sys->running) { // süre doldu
                 dl_lock_cancel(w->idx);
-                w->st.lock_wait_ms += stopped_wait(w, t0); /* yarım kalan bekleme de sayılsın */
+                w->st.lock_wait_ms += stopped_wait(w, t0);
                 return OP_STOPPED;
             }
             abs_timeout(&ts, WAIT_SLICE_MS);
             rc = pthread_mutex_timedlock(&b->mtx, &ts);
             if (rc == 0 && !w->sys->running) {
-                /* Kilit tam süre dolarken alındı (ör. kilitlenen iş parçacıkları
-                 * kapanırken bıraktı). Ölçüm penceresi kapandığı için bu alma
-                 * istatistiğe yazılmaz; kilit hemen bırakılır. */
+                // kilit süre dolduktan sonra geldi (kilitlenenler kapanırken bıraktı),
+                // sayarsak ortalama bozuluyor, o yüzden hemen bırakıyoruz
                 dl_lock_cancel(w->idx);
                 pthread_mutex_unlock(&b->mtx);
                 w->st.lock_wait_ms += stopped_wait(w, t0);
@@ -83,7 +79,7 @@ op_result_t buffer_lock(buffer_t *b, worker_t *w)
         }
     }
 
-    /* Kilit alındı: atama kenarı (R -> T) ve istatistikler */
+    // kilit alındı (R -> T)
     waited = now_ms() - t0;
     dl_lock_acquired(w->idx, b->id);
     b->lock_acq++;
@@ -96,17 +92,14 @@ op_result_t buffer_lock(buffer_t *b, worker_t *w)
 
 void buffer_unlock(buffer_t *b, worker_t *w)
 {
-    /* Önce grafikten sil, sonra mutex'i bırak */
+    // önce grafikten sil. Tersi olursa bıraktığımız kilit bir an hâlâ bizde görünür
     dl_lock_released(w->idx, b->id);
     log_yaz(0, "SENKRON", "%s, %s kilidini birakti", w->id, b->lock_name);
     pthread_mutex_unlock(&b->mtx);
 }
 
-/*
- * Koşul değişkeninde bekleme (kilit tutulurken çağrılır).
- * pthread_cond_timedwait mutex'i bırakır, uyanınca tekrar alır. Sahte uyanmalara
- * (spurious wakeup) karşı koşul her zaman while döngüsünde yeniden kontrol edilir.
- */
+// kilit tutulurken çağrılır. cond_timedwait beklerken mutex'i bırakıp uyanınca geri alıyor.
+// Boşuna uyanma (spurious wakeup) olabildiği için koşula if ile değil while ile bakılıyor
 static op_result_t wait_for(buffer_t *b, worker_t *w, int want_space)
 {
     pthread_cond_t *cv = want_space ? &b->not_full : &b->not_empty;
@@ -132,12 +125,11 @@ static op_result_t wait_for(buffer_t *b, worker_t *w, int want_space)
         pthread_cond_timedwait(cv, &b->mtx, &ts);
     }
 #undef BLOCKED
-    /* Koşul tam süre dolarken sağlanmış olabilir (mutex kapanış sırasında geri
-     * alındı); ölçüm penceresi kapandığı için bu durumda da işlem yapılmaz. */
+    // koşul kapanış sırasında sağlandıysa da işlem yapma, ölçüm bitti
     if (!w->sys->running)
         r = OP_STOPPED;
 
-    dl_cond_wait_end(w->idx, b->id); /* mutex yeniden bu iş parçacığında */
+    dl_cond_wait_end(w->idx, b->id); // mutex yine bizde
     waited = (r == OP_STOPPED) ? stopped_wait(w, t0) : now_ms() - t0;
     if (want_space)
         w->st.wait_full_ms += waited;
@@ -166,7 +158,7 @@ void buffer_insert_locked(buffer_t *b, item_t it)
     b->tail = (b->tail + 1) % b->capacity;
     b->count++;
     b->total_put++;
-    pthread_cond_signal(&b->not_empty); /* öğe bekleyen bir tüketiciyi uyandır */
+    pthread_cond_signal(&b->not_empty); // bekleyen tüketiciyi uyandır
 }
 
 item_t buffer_remove_locked(buffer_t *b)
@@ -175,7 +167,7 @@ item_t buffer_remove_locked(buffer_t *b)
     b->head = (b->head + 1) % b->capacity;
     b->count--;
     b->total_get++;
-    pthread_cond_signal(&b->not_full); /* yer bekleyen bir üreticiyi uyandır */
+    pthread_cond_signal(&b->not_full); // bekleyen üreticiyi uyandır
     return it;
 }
 
@@ -184,13 +176,12 @@ op_result_t buffer_put(buffer_t *b, item_t it, worker_t *w, int *occ)
     op_result_t r = buffer_lock(b, w);
     if (r != OP_OK)
         return r;
-    /* ---- kritik bölge ---- */
+    // kritik bölge
     r = buffer_wait_not_full(b, w);
     if (r == OP_OK) {
         buffer_insert_locked(b, it);
         *occ = b->count;
     }
-    /* ---------------------- */
     buffer_unlock(b, w);
     return r;
 }
@@ -200,13 +191,12 @@ op_result_t buffer_get(buffer_t *b, item_t *out, worker_t *w, int *occ)
     op_result_t r = buffer_lock(b, w);
     if (r != OP_OK)
         return r;
-    /* ---- kritik bölge ---- */
+    // kritik bölge
     r = buffer_wait_not_empty(b, w);
     if (r == OP_OK) {
         *out = buffer_remove_locked(b);
         *occ = b->count;
     }
-    /* ---------------------- */
     buffer_unlock(b, w);
     return r;
 }
