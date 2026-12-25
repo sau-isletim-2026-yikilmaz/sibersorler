@@ -15,7 +15,7 @@ make                                          # ./prodcons dosyasını üretir
 ./prodcons configs/ornek.txt                  # tüm olay logları ile (20 sn)
 ./prodcons configs/deney1_dusuk_yuk.txt -q    # sessiz mod: yalnızca önemli olaylar + özet
 ./prodcons configs/ornek.txt > cikti.txt      # çıktıyı dosyaya kaydet
-sh scripts/run_experiments.sh                 # 5 deneyi çalıştırır -> results/
+sh scripts/run_experiments.sh                 # örnek + 5 deneyi çalıştırır -> results/
 make clean
 ```
 
@@ -61,6 +61,7 @@ Makefile
 README.md
 configs/            yapılandırma dosyaları (örnek + 5 deney)
 scripts/            deneyleri sırayla çalıştıran betik
+results/            deneylerin terminal çıktıları
 src/
   main.c            giriş noktası
   config.c/.h       yapılandırma ayrıştırıcısı
@@ -76,6 +77,8 @@ src/
 docs/REPORT.pdf     teknik rapor
 ```
 ## Grup Üyeleri
+
+Grup adı: Siberşörler
 
 | Ad Soyad | Öğrenci No |
 |---|---|
