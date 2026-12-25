@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
+// süre ölçmek için. MONOTONIC, sistem saati değiştirilse bile geri gitmiyor
 double now_ms(void)
 {
     struct timespec ts;
@@ -28,6 +29,8 @@ void sleep_ms(long ms)
         req = rem;
 }
 
+// şu andan ms kadar sonrası. timedlock ve timedwait bitiş anını REALTIME saatiyle istiyor,
+// o yüzden burada now_ms'teki saat kullanılmıyor
 void abs_timeout(struct timespec *ts, long ms)
 {
     clock_gettime(CLOCK_REALTIME, ts);
@@ -62,6 +65,7 @@ void log_baslat(int sessiz)
     log_sessiz = sessiz;
 }
 
+// bütün loglar buradan geçiyor. Kilit sayesinde satırlar birbirine karışmıyor
 void log_yaz(int onemli, const char *tur, const char *fmt, ...)
 {
     va_list ap;

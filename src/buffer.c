@@ -40,6 +40,8 @@ static double stopped_wait(const worker_t *w, double t0)
     return d > 0 ? d : 0;
 }
 
+// kilidi alır. Başkasındaysa kısa süreli denemelerle bekler (WAIT_SLICE_MS),
+// böylece kilitlenme olsa bile süre dolunca çıkabiliyoruz
 op_result_t buffer_lock(buffer_t *b, worker_t *w)
 {
     double t0 = now_ms(), waited;
@@ -151,6 +153,7 @@ op_result_t buffer_wait_not_empty(buffer_t *b, worker_t *w)
     return wait_for(b, w, 0);
 }
 
+// sona ekler, dizi bitince başa döner (dairesel). Kilit tutulurken çağrılmalı
 void buffer_insert_locked(buffer_t *b, item_t it)
 {
     it.enq_ms = now_ms();
@@ -161,6 +164,7 @@ void buffer_insert_locked(buffer_t *b, item_t it)
     pthread_cond_signal(&b->not_empty); // bekleyen tüketiciyi uyandır
 }
 
+// en eski öğeyi baştan alır (FIFO). Kilit tutulurken çağrılmalı
 item_t buffer_remove_locked(buffer_t *b)
 {
     item_t it = b->slots[b->head];
@@ -171,6 +175,7 @@ item_t buffer_remove_locked(buffer_t *b)
     return it;
 }
 
+// kilidi al, yer yoksa bekle, ekle, bırak. occ: ekledikten sonraki doluluk
 op_result_t buffer_put(buffer_t *b, item_t it, worker_t *w, int *occ)
 {
     op_result_t r = buffer_lock(b, w);
@@ -186,6 +191,7 @@ op_result_t buffer_put(buffer_t *b, item_t it, worker_t *w, int *occ)
     return r;
 }
 
+// buffer_put'un tersi: öğe yoksa bekle, al, bırak
 op_result_t buffer_get(buffer_t *b, item_t *out, worker_t *w, int *occ)
 {
     op_result_t r = buffer_lock(b, w);

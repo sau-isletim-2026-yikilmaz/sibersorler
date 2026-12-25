@@ -28,6 +28,8 @@ void dl_init(system_t *s)
     }
 }
 
+// buradan next_in_chain'e kadar olanlar grafiği güncelliyor. Thread'ler kilidi isterken,
+// alırken, bırakırken ve koşul beklerken çağırıyor
 static void set_wait(int t, int res, int kind)
 {
     wait_res[t] = res;
@@ -104,6 +106,7 @@ static int append(char *line, size_t size, int *len, const char *a, const char *
     return 1;
 }
 
+// kilitlenmeyi yazdırır: döngü, kilitlerin sahipleri, bloke olan thread'ler
 static void report(system_t *s, const int *own, const int *kind, const int *res, const double *since,
                    int start, double now)
 {
@@ -144,6 +147,7 @@ static void report(system_t *s, const int *own, const int *kind, const int *res,
     }
 }
 
+// DETECT_MS'de bir grafiğe bakar: 1) uzun bloke olanlar 2) çekişme 3) döngü
 void *dl_monitor_thread(void *arg)
 {
     system_t *s = (system_t *)arg;

@@ -9,6 +9,7 @@
 static struct rusage ru0, ru1; // başlangıç ve bitiş
 static double wall0, wall1;
 
+// CPU kullanımı iki ölçümün farkından bulunuyor: biri başlarken, biri süre dolunca
 void stats_cpu_begin(void)
 {
     getrusage(RUSAGE_SELF, &ru0);
@@ -31,6 +32,8 @@ static double cpu_ms(void)
     return u + k;
 }
 
+// thread'lerin sayaçlarını toplayıp özeti yazdırır. Hepsi bittikten sonra çağrıldığı için
+// kilit almadan okuyoruz
 void stats_report(const system_t *s)
 {
     double sure_s = (s->end_ms - s->start_ms) / 1000.0;
@@ -68,6 +71,7 @@ void stats_report(const system_t *s)
     printf("Olcum suresi                     : %.2f sn\n", sure_s);
     printf("Ureticilerin urettigi oge        : %ld\n", uretilen);
     printf("Tuketicilerin tukettigi oge      : %ld (aktaricilar dahil)\n", tuketilen);
+    // verim = tüketim / süre. Aktarılan öğe her tüketilişinde yeniden sayılıyor
     printf("Verim (throughput)               : %.1f oge/sn\n", tuketilen / sure_s);
     printf("Ortalama ogenin tamponda bekleme : %.2f ms\n", oge_sayisi ? oge_bekleme / oge_sayisi : 0.0);
     printf("Is parcacigi basina bloke sure   : %.1f ms (calisma suresinin %%%.2f'i)\n", bloke / s->nworkers,

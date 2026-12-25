@@ -6,6 +6,8 @@
 
 #include <stdlib.h>
 
+// döngü: aralık kadar bekle, sayı üret, tampona koy.
+// Tampon doluysa buffer_put'un içinde bekliyor
 void *producer_thread(void *arg)
 {
     worker_t *w = (worker_t *)arg;

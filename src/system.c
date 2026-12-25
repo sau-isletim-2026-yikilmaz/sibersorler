@@ -9,6 +9,7 @@
 #include <string.h>
 #include <time.h>
 
+// ayarları kopyalar, tamponları ve thread bilgilerini hazırlar. Thread'ler burada açılmıyor
 int system_init(system_t *s, const config_t *cfg)
 {
     memset(s, 0, sizeof(*s));
@@ -38,6 +39,8 @@ int system_init(system_t *s, const config_t *cfg)
     return 0;
 }
 
+// önce izleme thread'i açılıyor ki baştaki kilitlenmeyi de kaçırmasın,
+// sonra üretici ve tüketiciler
 int system_start(system_t *s)
 {
     s->start_ms = now_ms();
@@ -59,6 +62,7 @@ int system_start(system_t *s)
     return 0;
 }
 
+// sırayla: ölçümü bitir, running'i kapat, bekleyenleri uyandır, hepsinin bitmesini bekle
 void system_stop(system_t *s)
 {
     s->end_ms = now_ms(); // ölçüm burada bitiyor

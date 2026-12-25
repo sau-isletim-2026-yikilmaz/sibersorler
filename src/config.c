@@ -88,6 +88,8 @@ static int parse_link(config_t *cfg, char *s)
     return -1;
 }
 
+// dosyayı satır satır okur: yorumu at, boşsa geç, türüne göre işle.
+// Hatalı satırda durur, err'e satır numarasıyla mesaj yazar ve -1 döner
 int config_load(const char *path, config_t *cfg, char *err, size_t errlen)
 {
     char line[256], orig[256], *s, *c;
